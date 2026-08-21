@@ -1,0 +1,64 @@
+# Integracao continua do marco 0.
+#
+# Os testes de concorrencia correm aqui de proposito: "um teste de concorrencia que
+# nao corre em cada alteracao deixa de proteger no momento em que passa a ser preciso"
+# (doc 12, 12.14).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        # PostGIS traz tambem btree_gist, exigido pela restricao anti-sobreposicao.
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: prihora
+          POSTGRES_PASSWORD: prihora
+          POSTGRES_DB: prihora
+          TZ: UTC
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U prihora -d prihora"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      DATABASE_URL: postgres://prihora:prihora@localhost:5432/prihora
+      TEST_DATABASE_URL: postgres://prihora:prihora@localhost:5432/prihora_test
+      SESSION_SECRET: ci-apenas-para-testes
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Tipos
+        run: npm run typecheck
+
+      - name: Nucleo — algebra, fusos, motor, testes de propriedade
+        run: npm run test
+
+      - name: Base de dados — migracoes
+        run: npm run db:migrate
+
+      - name: Base de dados — integracao, concorrencia e desempenho
+        run: |
+          npm run db:test:create
+          npm run test:db
+
+      - name: Build
+        run: npm run build

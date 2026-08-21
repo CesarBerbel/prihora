@@ -1,0 +1,23 @@
+services:
+  db:
+    # PostGIS traz tambem btree_gist, exigido pela restricao anti-sobreposicao (doc 05).
+    image: postgis/postgis:16-3.4
+    container_name: prihora-mvp-db
+    environment:
+      POSTGRES_USER: prihora
+      POSTGRES_PASSWORD: prihora
+      POSTGRES_DB: prihora
+      TZ: UTC
+      PGTZ: UTC
+    ports:
+      - '55432:5432'
+    volumes:
+      - prihora-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U prihora -d prihora']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  prihora-db-data:

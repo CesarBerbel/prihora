@@ -22,6 +22,20 @@ Marketplace para clientes + SaaS de gestão para profissionais, ligados pela **m
 | 12 | [Motor de disponibilidade](docs/12-motor-de-disponibilidade.md) | Especificação técnica: algoritmo, fusos, cache, reserva atómica, testes |
 | 13 | [Onboarding do profissional](docs/13-onboarding.md) | Os 9 passos, catálogo pré-preenchido, ativação pós-registo, anti-padrões |
 
+## Implementação
+
+**Todo o MVP** — marcos 0 a 3 do [roadmap](docs/08-roadmap-e-backlog.md), incluindo o
+backoffice — está implementado neste repositório. As fases 2 e 3 estão bloqueadas em
+decisões por tomar (AD-03, AD-04) e integrações externas.
+
+Ver **[IMPLEMENTACAO.md](IMPLEMENTACAO.md)** para como correr, decisões fechadas,
+cobertura face à especificação e dívida conhecida.
+
+```bash
+docker compose up -d db && cp .env.example .env
+npm install && npm run db:migrate && npm run db:seed && npm run dev
+```
+
 ## Convenções
 
 - **RN-xxx** — regra de negócio (doc 04)
