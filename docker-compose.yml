@@ -1,16 +1,22 @@
+# Nome de projeto explicito. Sem isto o Compose usa o nome da pasta ("prihora"),
+# que colide com a stack de producao do prihora1: um `docker compose down` aqui
+# derrubaria o site que esta no ar.
+name: prihora-mvp
+
 services:
   db:
     # PostGIS traz tambem btree_gist, exigido pela restricao anti-sobreposicao (doc 05).
     image: postgis/postgis:16-3.4
     container_name: prihora-mvp-db
+    restart: unless-stopped
     environment:
       POSTGRES_USER: prihora
-      POSTGRES_PASSWORD: prihora
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-prihora}
       POSTGRES_DB: prihora
       TZ: UTC
       PGTZ: UTC
     ports:
-      - '55432:5432'
+      - '127.0.0.1:55432:5432'
     volumes:
       - prihora-db-data:/var/lib/postgresql/data
     healthcheck:
